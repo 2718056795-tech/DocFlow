@@ -1,0 +1,7 @@
+DocFlow includes portions of iToolbox, by its contributors, under Apache License 2.0.
+https://github.com/2718056795-tech/iToolbox/tree/7d97d64d85f01dc396bb1b808fb3f4c2144f7cc0
+Core PDFBook, PDFProcessor, PDFRaster, PDFPageText, PDFSearch, ExtractedTable,
+ExcelWorkbook, TableReader and related tests and XcodeGen installation script
+are copied or adapted. DocFlow changes include module names, error text,
+integration, input handling and tests. See iToolbox.txt for full terms.
+ZIPFoundation license and copyright are in ZIPFoundation.txt.

@@ -1,0 +1,33 @@
+name: DocFlow
+on:
+  push:
+    branches: [dev]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: docflow-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  validate:
+    if: github.ref == 'refs/heads/dev'
+    runs-on: macos-26
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          set -eo pipefail
+          mkdir -p dist
+          xcodebuild -version
+          swift test 2>&1 | tee dist/core.log
+      - if: hashFiles('project.yml') != ''
+        run: bash Scripts/install-xcodegen.sh
+      - if: hashFiles('project.yml') != ''
+        run: bash Scripts/build.sh
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: DocFlow-${{ github.run_number }}
+          path: dist
