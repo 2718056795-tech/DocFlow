@@ -10,6 +10,7 @@ import VisionKit
 
 struct Root:View {
     @Environment(Library.self) var library
+    @Environment(\.scenePhase) var phase
     @State private var settings = false
     @AppStorage("favorites") var favorites = ""
     @AppStorage("quick") var quick = "compose,compress,merge,ocr"
@@ -29,7 +30,7 @@ struct Root:View {
             NavigationStack { files }.tabItem { Label(tr("文件","Files"),systemImage:"folder") }
         }
         .sheet(item:$library.selection,onDismiss:{ library.selection = nil }) { launch in
-            Composer(launch:launch).onDisappear { Disk.clean(Disk.scratch) }
+            Composer(launch:launch).onDisappear { }
         }
         .sheet(isPresented:$settings) { Settings() }
         .sheet(item:$library.viewing) { record in
@@ -43,6 +44,16 @@ struct Root:View {
         .onOpenURL { file in if file.isFileURL { library.selection = Launch(tool:.store,files:[file]) } }
         .problem($library.error)
         .task { Disk.clean(Disk.scratch); await library.reload() }
+        #if STANDALONE
+        .onChange(of:phase,initial:true) { _,value in
+            if value == .active {
+                Task {
+                    do { try await Repository.shared.receive() } catch { library.error = error.localizedDescription }
+                    await library.reload()
+                }
+            }
+        }
+        #endif
     }
     func unpack(_ value:String)->[Tool] { value.split(separator:",").compactMap { Tool(rawValue:String($0)) } }
     func pack(_ value:[Tool])->String { value.map(\.rawValue).joined(separator:",") }
@@ -156,7 +167,7 @@ struct Root:View {
         .contextMenu {
             ForEach(Tool.allCases.filter { tool in
                 tool == .store ? false : record.files.allSatisfy { file in
-                    tool == .rename || (tool.acceptsPhotos ? file.isPhoto : file.isPDF)
+                    tool == .rename || tool == .zip || (tool == .unzip ? file.pathExtension.lowercased() == "zip" : (tool.acceptsPhotos ? file.isPhoto : file.isPDF))
                 }
             }) { tool in
                 Button(tool.name,systemImage:tool.symbol) { library.selection = Launch(tool:tool,files:record.files) }

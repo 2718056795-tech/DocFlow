@@ -150,6 +150,7 @@ struct Composer:View {
             .problem($session.failure)
         }
         .interactiveDismissDisabled(session.work != nil)
+        .onDisappear { session.finish() }
         .task {
             if launch.scan { scanning = true }
             if !launch.files.isEmpty { session.load(launch.files) }

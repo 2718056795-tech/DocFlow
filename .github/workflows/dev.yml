@@ -14,8 +14,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        mode: [compatible, simulator]
-    runs-on: ${{ matrix.mode == 'compatible' && 'macos-15-intel' || 'macos-15' }}
+        mode: [compatible, standalone, simulator]
+    runs-on: ${{ matrix.mode != 'simulator' && 'macos-15-intel' || 'macos-15' }}
     timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4

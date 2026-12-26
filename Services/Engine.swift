@@ -4,7 +4,7 @@ import UniformTypeIdentifiers
 import UIKit
 
 enum Tool:String, CaseIterable, Identifiable, Codable {
-    case compose, compress, merge, split, png, jpg, extractText, searchable, ocr, rename, store
+    case compose, compress, merge, split, png, jpg, extractText, searchable, ocr, rename, store, zip, unzip
     var id:String { rawValue }
     var info:(String,String,String) {
         switch self {
@@ -18,6 +18,8 @@ enum Tool:String, CaseIterable, Identifiable, Codable {
         case .searchable: return ("可搜索 PDF","Searchable PDF","doc.text.magnifyingglass")
         case .ocr: return ("图片识字","Image to text","text.viewfinder")
         case .rename: return ("批量重命名","Batch rename","character.cursor.ibeam")
+        case .zip: return ("压缩为 ZIP","Create ZIP","archivebox")
+        case .unzip: return ("解压 ZIP","Extract ZIP","doc.zipper")
         case .store: return ("导入文件","Import files","folder.badge.plus")
         }
     }
@@ -26,7 +28,8 @@ enum Tool:String, CaseIterable, Identifiable, Codable {
     var types:[UTType] {
         switch self {
         case .compose,.ocr: return [.image]
-        case .store,.rename: return [.data]
+        case .store,.rename,.zip: return [.data]
+        case .unzip: return [.zip]
         default: return [.pdf]
         }
     }
@@ -35,7 +38,7 @@ enum Tool:String, CaseIterable, Identifiable, Codable {
         switch self {
         case .compose,.png,.jpg,.extractText: return tr("PDF 转换","Convert PDF")
         case .searchable,.ocr: return tr("文字识别","Recognize text")
-        case .store,.rename: return tr("文件管理","Manage files")
+        case .store,.rename,.zip,.unzip: return tr("文件管理","Manage files")
         default: return tr("PDF 编辑","Edit PDF")
         }
     }
@@ -58,6 +61,8 @@ extension Step: ProcessingNode {
         try PDFProcessor.check(progress)
         guard !files.isEmpty else { throw Issue.invalid }
         switch tool {
+        case .zip,.unzip:
+            return Product(files:try ArchiveEngine.run(files,into:folder,extract:tool == .unzip,progress:progress))
         case .store,.rename:
             for file in files { try Disk.verify(file) }
             return Product(files:files)

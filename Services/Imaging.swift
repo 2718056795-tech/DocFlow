@@ -61,7 +61,7 @@ enum Imaging {
                     let flat = canvas(image.size) { _ in image.draw(at:.zero) }
                     guard let data = flat.jpegData(compressionQuality:quality),
                           let provider = CGDataProvider(data:data as CFData),
-                          let encoded = CGImage(jpegDataProvider:provider,decode:nil,
+                          let encoded = CGImage(jpegDataProviderSource:provider,decode:nil,
                                                 shouldInterpolate:true,intent:.defaultIntent) else { throw Issue.write }
                     pdf.draw(encoded,in:rect)
                     pdf.endPage()

@@ -1,0 +1,21 @@
+include: [project.yml]
+targets:
+  DocFlow:
+    dependencies:
+      - target: Receive
+        embed: true
+    settings:
+      base:
+        CODE_SIGN_ENTITLEMENTS: Config/Groups.entitlements
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited) STANDALONE"
+  Receive:
+    type: app-extension
+    platform: iOS
+    sources: [Extension]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: "$(BASE_ID).receive"
+        CODE_SIGN_ENTITLEMENTS: Config/Groups.entitlements
+        INFOPLIST_FILE: Config/Receive.plist
+        APPLICATION_EXTENSION_API_ONLY: YES
+        SKIP_INSTALL: YES
