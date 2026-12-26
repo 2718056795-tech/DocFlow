@@ -1,0 +1,61 @@
+name: DocFlow
+options:
+  deploymentTarget:
+    iOS: "17.0"
+  developmentLanguage: en
+packages:
+  ZIPFoundation:
+    url: https://github.com/weichsel/ZIPFoundation.git
+    revision: e7048f0569f0ba37df26f8357f560b9d25e9a284
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: 0.1.0
+    CURRENT_PROJECT_VERSION: 1
+    TARGETED_DEVICE_FAMILY: "1,2"
+    SUPPORTS_MACCATALYST: NO
+    BASE_ID: tech.docflow.mobile
+targets:
+  DocFlow:
+    type: application
+    platform: iOS
+    sources: [App, Core, Services, Features, Resources]
+    dependencies:
+      - package: ZIPFoundation
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: "$(BASE_ID)"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        INFOPLIST_FILE: Config/App.plist
+  DocFlowTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [AppTests]
+    dependencies:
+      - target: DocFlow
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: "$(BASE_ID).tests"
+        GENERATE_INFOPLIST_FILE: YES
+  DocFlowUI:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [UITests]
+    dependencies:
+      - target: DocFlow
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: "$(BASE_ID).ui"
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_TARGET_NAME: DocFlow
+schemes:
+  DocFlow:
+    build:
+      targets:
+        DocFlow: all
+        DocFlowTests: [test]
+        DocFlowUI: [test]
+    test:
+      targets: [DocFlowTests, DocFlowUI]
+    archive:
+      config: Release

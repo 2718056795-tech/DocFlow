@@ -11,13 +11,20 @@ concurrency:
 jobs:
   validate:
     if: github.ref == 'refs/heads/dev'
-    runs-on: macos-26
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [compatible, simulator]
+    runs-on: ${{ matrix.mode == 'compatible' && 'macos-15-intel' || 'macos-15' }}
     timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
       - run: |
+          if [[ -d /Applications/Xcode_26.3.app ]]; then echo DEVELOPER_DIR=/Applications/Xcode_26.3.app/Contents/Developer >> "$GITHUB_ENV"; fi
+      - if: matrix.mode == 'simulator'
+        run: |
           set -eo pipefail
           mkdir -p dist
           xcodebuild -version
@@ -25,9 +32,9 @@ jobs:
       - if: hashFiles('project.yml') != ''
         run: bash Scripts/install-xcodegen.sh
       - if: hashFiles('project.yml') != ''
-        run: bash Scripts/build.sh
+        run: bash Scripts/build.sh ${{ matrix.mode }}
       - if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: DocFlow-${{ github.run_number }}
+          name: DocFlow-${{ matrix.mode }}-${{ github.run_number }}
           path: dist

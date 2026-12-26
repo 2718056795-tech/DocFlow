@@ -60,3 +60,10 @@ fastlane/report.xml
 fastlane/Preview.html
 fastlane/screenshots/**/*.png
 fastlane/test_output
+
+DocFlow.xcodeproj/
+dist/
+*.p12
+*.mobileprovision
+*.p8
+.env
